@@ -1,0 +1,7 @@
+bin/
+obj/
+.vs/
+*.user
+*.p12
+*.mobileprovision
+*.ipa
