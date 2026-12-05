@@ -1,3 +1,6 @@
+using System.Net.Http;
+using GisPrototype.Services;
+using GisPrototype.ViewModels;
 using MapLibreNative.Maui.Handlers;
 
 namespace GisPrototype;
@@ -13,6 +16,14 @@ public static class MauiProgram
             {
                 handlers.AddHandler(typeof(MapLibreMap), typeof(MapLibreMapHandler));
             });
+        builder.Services.AddSingleton(new HttpClient
+        {
+            BaseAddress = new Uri("https://api.open-meteo.com/"),
+            Timeout = TimeSpan.FromSeconds(20)
+        });
+        builder.Services.AddSingleton<IElevationProfileService, OpenMeteoElevationProfileService>();
+        builder.Services.AddSingleton<MainPageViewModel>();
+        builder.Services.AddSingleton<MainPage>();
         return builder.Build();
     }
 }

@@ -2,17 +2,19 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:maplibre="clr-namespace:MapLibreNative.Maui.Handlers;assembly=MapLibreNative.Maui.Handlers"
-             x:Class="GisPrototype.MainPage">
+             xmlns:vm="clr-namespace:GisPrototype.ViewModels"
+             x:Class="GisPrototype.MainPage"
+             x:DataType="vm:MainPageViewModel">
     <Grid RowDefinitions="Auto,*">
         <Grid Padding="12,8" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
             <Button x:Name="ProfileToolButton"
-                    Text="Dibujar perfil"
-                    Clicked="OnProfileToolClicked"
+                    Text="{Binding ProfileToolText}"
+                    Command="{Binding ToggleProfileSelectionCommand}"
                     AutomationId="VerticalProfileTool" />
             <Label x:Name="StatusLabel"
                    Grid.Column="1"
                    VerticalOptions="Center"
-                   Text="Cargando estilo local..." />
+                   Text="{Binding StatusMessage}" />
         </Grid>
 
         <Grid Grid.Row="1" ColumnDefinitions="*,360">
@@ -20,12 +22,12 @@
                                   Grid.Column="0" />
             <Border x:Name="ProfilePanel"
                     Grid.Column="1"
-                    IsVisible="False"
+                    IsVisible="{Binding IsProfilePanelVisible}"
                     Background="#F4F7FA"
                     Stroke="#CBD5E1"
                     StrokeThickness="1"
                     Padding="16">
-                <Grid RowDefinitions="Auto,Auto,*,Auto,Auto" RowSpacing="12">
+                <Grid RowDefinitions="Auto,Auto,*,Auto,Auto,Auto" RowSpacing="12">
                     <Grid ColumnDefinitions="*,Auto">
                         <Label Text="Perfil vertical"
                                FontSize="20"
@@ -33,55 +35,56 @@
                                TextColor="#102A43"
                                VerticalOptions="Center" />
                         <Button Grid.Column="1"
-                                Text="Close"
-                                Clicked="OnCloseProfileClicked"
+                                Text="Cerrar"
+                                Command="{Binding CloseProfileCommand}"
                                 AutomationId="CloseVerticalProfile" />
                     </Grid>
                     <Label x:Name="ProfileDistanceLabel"
                            Grid.Row="1"
-                           Text="Distance: -"
+                           Text="{Binding ProfileDistanceText}"
                            TextColor="#243B53" />
                     <Border Grid.Row="2"
                             Background="#FFFFFF"
                             Stroke="#CBD5E1"
                             StrokeThickness="1"
                             Padding="12">
-                        <Grid RowDefinitions="Auto,*,Auto" ColumnDefinitions="Auto,*">
-                            <Label Grid.ColumnSpan="2"
-                                   Text="Elevacion (m)"
+                        <Grid RowDefinitions="Auto,*,Auto,Auto">
+                            <Label Text="Elevacion (m)"
                                    FontAttributes="Bold"
                                    TextColor="#243B53" />
-                            <Label Grid.Row="1"
-                                   Text="-"
-                                   TextColor="#52606D"
-                                   VerticalOptions="Center" />
-                            <Grid Grid.Row="1" Grid.Column="1">
-                                <BoxView HeightRequest="1"
-                                         Color="#D9E2EC"
-                                         VerticalOptions="Center" />
-                                <Label x:Name="ElevationUnavailableLabel"
-                                       Text="Datos de elevacion no disponibles"
-                                       TextColor="#52606D"
-                                       Background="#FFFFFF"
-                                       HorizontalOptions="Center"
-                                       VerticalOptions="Center"
-                                       HorizontalTextAlignment="Center"
-                                       Padding="8" />
-                            </Grid>
+                            <GraphicsView x:Name="ElevationChart"
+                                          Grid.Row="1"
+                                          MinimumHeightRequest="200" />
                             <Label Grid.Row="2"
-                                   Grid.Column="1"
                                    Text="Distancia a lo largo de la linea (km)"
                                    HorizontalTextAlignment="Center"
                                    TextColor="#52606D" />
+                            <Grid Grid.Row="3" ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                <ActivityIndicator IsRunning="{Binding IsProfileLoading}"
+                                                   IsVisible="{Binding IsProfileLoading}"
+                                                   Color="#0284C7" />
+                                <Label Grid.Column="1"
+                                       Text="{Binding ElevationStatus}"
+                                       TextColor="#52606D"
+                                       LineBreakMode="WordWrap"
+                                       VerticalOptions="Center" />
+                            </Grid>
                         </Grid>
                     </Border>
                     <Label x:Name="ProfileStartLabel"
                            Grid.Row="3"
+                           Text="{Binding ProfileStartText}"
                            TextColor="#243B53"
                            LineBreakMode="WordWrap" />
                     <Label x:Name="ProfileEndLabel"
                            Grid.Row="4"
+                           Text="{Binding ProfileEndText}"
                            TextColor="#243B53"
+                           LineBreakMode="WordWrap" />
+                    <Label Grid.Row="5"
+                           Text="Datos: Copernicus DEM GLO-90 via Open-Meteo (90 m). La consulta envia coordenadas muestreadas a api.open-meteo.com."
+                           FontSize="11"
+                           TextColor="#52606D"
                            LineBreakMode="WordWrap" />
                 </Grid>
             </Border>

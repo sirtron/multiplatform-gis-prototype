@@ -1,17 +1,27 @@
 # GIS Prototype (MAUI + MapLibre Native)
 
-Prototipo para validar fluidez de un visor GIS offline en iPad/Android.
-Usa un estilo local (`Resources/Raw/offline-style.json`) con GeoJSON inline:
-no hace peticiones de red. SOLO datos no sensibles (repo publico).
+Prototipo para validar fluidez de un visor GIS en iPad/Android.
+Usa un estilo local (`Resources/Raw/offline-style.json`) con GeoJSON inline,
+sin teselas externas. La consulta del perfil vertical requiere conexion y envia
+coordenadas muestreadas a Open-Meteo.
+
+## Arquitectura
+
+Las pantallas nuevas y las refactorizaciones de interfaz deben seguir MVVM.
+Consulta las [guias MVVM](docs/MVVM_GUIDELINES.md) para ver las convenciones del
+repositorio.
 
 ## Perfil vertical
 
 Selecciona **Dibujar perfil** en la barra y haz clic en dos puntos del mapa. La
-línea se dibuja sobre MapLibre y el panel del perfil se acopla a la derecha,
-mostrando la distancia y las coordenadas de inicio y fin. El estilo offline
-actual no contiene un DEM ni datos de elevación, por lo que el gráfico indica
-que la elevación no está disponible en vez de mostrar valores inventados.
-Para obtener una curva de elevación real hay que añadir una fuente DEM local.
+linea se dibuja sobre MapLibre y el panel del perfil se acopla a la derecha,
+mostrando distancia, coordenadas y elevacion muestreada. La
+[Elevation API de Open-Meteo](https://open-meteo.com/en/docs/elevation-api)
+utiliza el DEM global Copernicus GLO-90 (resolucion de 90 m). Se consultan hasta
+100 puntos por perfil; perfiles largos se representan con ese limite de
+muestras. La interfaz atribuye los datos a Copernicus y Open-Meteo e informa al
+usuario de que se envian coordenadas muestreadas a `api.open-meteo.com`.
+Consulta los terminos de Open-Meteo antes de usar este endpoint comercialmente.
 
 ## Compilar
     dotnet workload install maui

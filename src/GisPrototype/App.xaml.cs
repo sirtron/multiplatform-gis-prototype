@@ -2,8 +2,14 @@ namespace GisPrototype;
 
 public partial class App : Application
 {
-    public App() => InitializeComponent();
+    private readonly MainPage _mainPage;
+
+    public App(MainPage mainPage)
+    {
+        InitializeComponent();
+        _mainPage = mainPage;
+    }
 
     protected override Window CreateWindow(IActivationState? activationState)
-        => new Window(new MainPage());
+        => new Window(_mainPage);
 }
