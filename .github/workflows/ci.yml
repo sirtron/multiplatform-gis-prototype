@@ -30,8 +30,8 @@ jobs:
       - name: Restore dependencies
         run: dotnet restore GisPrototype.sln
 
-      - name: Build MAUI app (Windows)
-        run: dotnet build GisPrototype.sln -f net10.0-windows10.0.19041 -c Release --no-restore
+      - name: Build solution (all frameworks)
+        run: dotnet build GisPrototype.sln -c Release --no-restore
 
       - name: Run unit tests
         run: dotnet test GisPrototype.sln -c Release --no-build --logger "trx;LogFileName=test-results.trx" --results-directory TestResults --filter "FullyQualifiedName~GisPrototype.Tests"
