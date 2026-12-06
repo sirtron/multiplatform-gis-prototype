@@ -18,7 +18,7 @@ env:
   TFM: net10.0-ios26.0
   # AJUSTAR: Xcode exigido por tu version de MAUI. Comprueba que existe
   # en el runner (lista: github.com/actions/runner-images).
-  XCODE_VERSION: "26.0"
+  XCODE_VERSION: "26.0.1"
   DOTNET_NOLOGO: "true"
   DOTNET_CLI_TELEMETRY_OPTOUT: "true"
 
