@@ -28,18 +28,18 @@ jobs:
         run: dotnet workload install maui
 
       - name: Restore dependencies
-        run: dotnet restore GisPrototype.sln
+        run: dotnet restore GisPrototype.slnx
 
       - name: Build solution (all frameworks)
-        run: dotnet build GisPrototype.sln -c Release --no-restore
+        run: dotnet build GisPrototype.slnx -c Release --no-restore
 
       - name: Run unit tests
-        run: dotnet test GisPrototype.sln -c Release --no-build --logger "trx;LogFileName=test-results.trx" --results-directory TestResults --filter "FullyQualifiedName~GisPrototype.Tests"
+        run: dotnet test GisPrototype.slnx -c Release --no-build --logger "trx;LogFileName=test-results.trx" --results-directory TestResults --filter "FullyQualifiedName~GisPrototype.Tests"
 
       - name: Upload test results
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: test-results
-          path: tests/GisPrototype.Tests/TestResults/*.trx
+          path: TestResults/*.trx
           retention-days: 7
