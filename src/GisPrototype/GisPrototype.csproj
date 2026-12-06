@@ -16,6 +16,10 @@
     <WindowsPackageType>None</WindowsPackageType>
   </PropertyGroup>
 
+  <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+  </PropertyGroup>
+
   <PropertyGroup Condition="'$(Configuration)' == 'Debug' And ($(TargetFramework.StartsWith('net10.0')) Or $(TargetFramework.StartsWith('net11.0')) Or $(TargetFramework.StartsWith('net12.0')))">
     <DefineConstants>$(DefineConstants);MAUI_DEVFLOW</DefineConstants>
     <MauiDevFlowIncludeProjectPath Condition="'$(MauiDevFlowIncludeProjectPath)' == ''">true</MauiDevFlowIncludeProjectPath>
