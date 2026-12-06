@@ -42,13 +42,14 @@ jobs:
         run: dotnet workload install maui
 
       - name: Restaurar
-        run: dotnet restore "$PROJECT"
+        run: dotnet restore "$PROJECT" -p:EnableWindowsTargeting=true
 
       - name: Compilar (simulador, sin firma)
         run: >
           dotnet build "$PROJECT"
           -f $TFM -c Release
           -r iossimulator-arm64
+          -p:EnableWindowsTargeting=true
           --no-restore
 
   # Job 2: .ipa firmado para iPad fisico. Solo manual y solo en el repo
@@ -101,7 +102,7 @@ jobs:
           echo "$PROFILE_BASE64" | base64 --decode > "$DIR/profile.mobileprovision"
 
       - name: Restaurar
-        run: dotnet restore "$PROJECT"
+        run: dotnet restore "$PROJECT" -p:EnableWindowsTargeting=true
 
       - name: Publicar .ipa firmado
         env:
@@ -114,6 +115,7 @@ jobs:
           -p:ArchiveOnBuild=true
           -p:CodesignKey="$SIGN_KEY"
           -p:CodesignProvision="$PROFILE_NAME"
+          -p:EnableWindowsTargeting=true
           --no-restore
 
       - name: Subir artefacto
