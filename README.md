@@ -25,7 +25,8 @@ Consulta los terminos de Open-Meteo antes de usar este endpoint comercialmente.
 
 ## Compilar
     dotnet workload install maui
-    dotnet build src/GisPrototype -f net8.0-android
+    dotnet build src/GisPrototype -f net10.0-windows10.0.19041
+    dotnet build src/GisPrototype -f net10.0-ios26.0
     # iOS requiere macOS + Xcode (o el workflow de GitHub Actions)
 
 ## Siguientes pasos

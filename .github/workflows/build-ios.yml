@@ -14,11 +14,11 @@ on:
 env:
   # AJUSTAR: el proyecto MAUI (.csproj) y las versiones.
   PROJECT: src/GisPrototype/GisPrototype.csproj
-  DOTNET_VERSION: "8.0.x"
-  TFM: net8.0-ios
+  DOTNET_VERSION: "10.0.x"
+  TFM: net10.0-ios26.0
   # AJUSTAR: Xcode exigido por tu version de MAUI. Comprueba que existe
   # en el runner (lista: github.com/actions/runner-images).
-  XCODE_VERSION: "16.1"
+  XCODE_VERSION: "26.0"
   DOTNET_NOLOGO: "true"
   DOTNET_CLI_TELEMETRY_OPTOUT: "true"
 
@@ -26,7 +26,7 @@ jobs:
   # Job 1: comprobacion de compilacion. No necesita certificados ni secretos,
   # por lo que tambien funciona en pull requests de forks.
   build-simulator:
-    runs-on: macos-14
+    runs-on: macos-15
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -58,7 +58,7 @@ jobs:
       github.event_name == 'workflow_dispatch' &&
       inputs.signed &&
       github.repository_owner == github.actor
-    runs-on: macos-14
+    runs-on: macos-15
     timeout-minutes: 90
     needs: build-simulator
     steps:

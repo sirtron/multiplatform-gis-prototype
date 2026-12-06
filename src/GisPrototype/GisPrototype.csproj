@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <!-- AJUSTAR: debe coincidir con el .NET que exija MapLibreNative.Maui -->
-    <TargetFramework>net10.0-windows10.0.19041</TargetFramework>
+    <TargetFrameworks>net10.0-windows10.0.19041;net10.0-ios26.0</TargetFrameworks>
     <OutputType>Exe</OutputType>
     <RootNamespace>GisPrototype</RootNamespace>
     <UseMaui>true</UseMaui>
@@ -33,7 +33,8 @@
   <ItemGroup>
     <!-- AJUSTAR: verifica la ultima version estable en nuget.org -->
     <PackageReference Include="MapLibreNative.Maui" Version="4.5.1" />
-    <PackageReference Include="MapLibreNative.Maui.WPF" Version="4.5.1" />
+    <PackageReference Include="MapLibreNative.Maui.WPF" Version="4.5.1"
+                      Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'" />
     <PackageReference Include="MapLibreNative.Maui.Handlers" Version="4.5.1" />
      <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.20" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
