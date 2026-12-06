@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Build and Test (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+          cache: true
+
+      - name: Install MAUI workload
+        run: dotnet workload install maui --skip-manifest-update
+
+      - name: Restore dependencies
+        run: dotnet restore src/GisPrototype/GisPrototype.csproj
+
+      - name: Build MAUI app (Windows)
+        run: dotnet build src/GisPrototype/GisPrototype.csproj -f net10.0-windows10.0.19041 -c Release --no-restore
+
+      - name: Restore test dependencies
+        run: dotnet restore tests/GisPrototype.Tests/GisPrototype.Tests.csproj
+
+      - name: Build tests
+        run: dotnet build tests/GisPrototype.Tests/GisPrototype.Tests.csproj -c Release --no-restore
+
+      - name: Run unit tests
+        run: dotnet test tests/GisPrototype.Tests/GisPrototype.Tests.csproj -c Release --no-build --logger "trx;LogFileName=test-results.trx" --results-directory TestResults
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: tests/GisPrototype.Tests/TestResults/*.trx
+          retention-days: 7
