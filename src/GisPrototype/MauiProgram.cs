@@ -2,6 +2,9 @@ using System.Net.Http;
 using GisPrototype.Services;
 using GisPrototype.ViewModels;
 using MapLibreNative.Maui.Handlers;
+#if DEBUG && MAUI_DEVFLOW
+using Microsoft.Maui.DevFlow.Agent;
+#endif
 
 namespace GisPrototype;
 
@@ -24,6 +27,9 @@ public static class MauiProgram
         builder.Services.AddSingleton<IElevationProfileService, OpenMeteoElevationProfileService>();
         builder.Services.AddSingleton<MainPageViewModel>();
         builder.Services.AddSingleton<MainPage>();
+#if DEBUG && MAUI_DEVFLOW
+        builder.AddMauiDevFlowAgent();
+#endif
         return builder.Build();
     }
 }

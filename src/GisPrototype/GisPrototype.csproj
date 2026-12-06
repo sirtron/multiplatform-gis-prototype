@@ -17,8 +17,17 @@
     <WindowsPackageType>None</WindowsPackageType>
   </PropertyGroup>
 
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug' And ($(TargetFramework.StartsWith('net10.0')) Or $(TargetFramework.StartsWith('net11.0')) Or $(TargetFramework.StartsWith('net12.0')))">
+    <DefineConstants>$(DefineConstants);MAUI_DEVFLOW</DefineConstants>
+    <MauiDevFlowIncludeProjectPath Condition="'$(MauiDevFlowIncludeProjectPath)' == ''">true</MauiDevFlowIncludeProjectPath>
+  </PropertyGroup>
+
   <ItemGroup>
     <MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(Configuration)' == 'Debug' And ($(TargetFramework.StartsWith('net10.0')) Or $(TargetFramework.StartsWith('net11.0')) Or $(TargetFramework.StartsWith('net12.0')))">
+    <PackageReference Include="Microsoft.Maui.DevFlow.Agent" Exclude="@(PackageReference)" Version="[0.1.0-preview.14.26531.2]" />
   </ItemGroup>
 
   <ItemGroup>
