@@ -33,3 +33,13 @@ Consulta los terminos de Open-Meteo antes de usar este endpoint comercialmente.
 1. Cargar un MBTiles local (vectorial/raster) como fuente.
 2. Medir FPS y memoria en iPad con datos publicos de tamano realista.
 3. Probar terreno 3D (RasterDemSource) con un DEM publico.
+
+## Testing
+
+Pruebas unitarias con xUnit, Moq, AutoFixture y FluentAssertions.
+Consulta las [guias de testing](docs/TESTING_GUIDELINES.md) para convenciones y patrones.
+
+Ejecutar pruebas:
+```bash
+dotnet test tests/GisPrototype.Tests/GisPrototype.Tests.csproj
+```
