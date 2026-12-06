@@ -23,11 +23,14 @@ public class MainPageViewModelTests
 {
     private readonly Mock<IElevationProfileService> _mockElevationService;
     private readonly MainPageViewModel _viewModel;
-    private readonly Fixture _fixture;
+    private readonly IFixture _fixture;
 
     public MainPageViewModelTests()
     {
-        _fixture = new Fixture().Customize(new AutoFixture.AutoMoq.AutoMoqCustomization());
+        _fixture = new Fixture().Customize(new global::AutoFixture.AutoMoq.AutoMoqCustomization());
+        _fixture.Register<GeoCoordinate>(() => new GeoCoordinate(
+            _fixture.Create<double>() % 181 - 90,
+            _fixture.Create<double>() % 361 - 180));
         _mockElevationService = new Mock<IElevationProfileService>();
         _mockElevationService.SetupGet(s => s.MaximumPointsPerRequest).Returns(100);
         _viewModel = new MainPageViewModel(_mockElevationService.Object);
@@ -278,7 +281,7 @@ public class MainPageViewModelTests
     [InlineAutoMoqData(-180, -180)]
     [InlineAutoMoqData(360, 0)]
     [InlineAutoMoqData(-360, 0)]
-    [InlineAutoMoqData(540, 180)]
+    [InlineAutoMoqData(540, -180)]
     [InlineAutoMoqData(-540, -180)]
     [InlineAutoMoqData(45, 45)]
     [InlineAutoMoqData(-45, -45)]

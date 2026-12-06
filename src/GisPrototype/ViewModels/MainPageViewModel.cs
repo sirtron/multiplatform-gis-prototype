@@ -20,7 +20,8 @@ public partial class MainPageViewModel : ObservableObject
 
     public MainPageViewModel(IElevationProfileService elevationProfileService)
     {
-        _elevationProfileService = elevationProfileService;
+        _elevationProfileService = elevationProfileService
+            ?? throw new ArgumentNullException(nameof(elevationProfileService));
     }
 
     [ObservableProperty]
@@ -154,7 +155,7 @@ public partial class MainPageViewModel : ObservableObject
             if (requestVersion != _elevationRequestVersion)
                 return;
 
-            if (elevations.Count != coordinates.Count)
+            if (elevations is null || elevations.Count != coordinates.Count)
                 throw new InvalidDataException("El proveedor devolvio una cantidad inesperada de elevaciones.");
 
             ElevationSamples = elevations
@@ -229,11 +230,16 @@ public partial class MainPageViewModel : ObservableObject
 
     private static double NormalizeLongitude(double longitude)
     {
-        var normalized = (longitude + 180) % 360;
-        if (normalized < 0)
+        if (!double.IsFinite(longitude))
+            throw new ArgumentOutOfRangeException(nameof(longitude), "Longitude must be finite.");
+
+        var normalized = longitude % 360;
+        if (normalized >= 180)
+            normalized -= 360;
+        else if (normalized < -180)
             normalized += 360;
 
-        return normalized - 180;
+        return normalized;
     }
 
     private static string FormatCoordinate(GeoCoordinate coordinate)

@@ -6,8 +6,16 @@ using GisPrototype.Models;
 
 namespace GisPrototype.Services;
 
-public sealed class OpenMeteoElevationProfileService(HttpClient httpClient) : IElevationProfileService
+public sealed class OpenMeteoElevationProfileService : IElevationProfileService
 {
+    private readonly HttpClient _httpClient;
+
+    public OpenMeteoElevationProfileService(HttpClient httpClient)
+    {
+        ArgumentNullException.ThrowIfNull(httpClient);
+        _httpClient = httpClient;
+    }
+
     public int MaximumPointsPerRequest => 100;
 
     public async Task<IReadOnlyList<double>> GetElevationsAsync(
@@ -44,16 +52,22 @@ public sealed class OpenMeteoElevationProfileService(HttpClient httpClient) : IE
             $"v1/elevation?latitude={Uri.EscapeDataString(latitude)}&longitude={Uri.EscapeDataString(longitude)}",
             UriKind.Relative);
 
-        using var response = await httpClient.GetAsync(
+        using var response = await _httpClient.GetAsync(
             requestUri,
             HttpCompletionOption.ResponseHeadersRead,
             cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
         response.EnsureSuccessStatusCode();
 
-        await using var responseStream = await response.Content.ReadAsStreamAsync(cancellationToken);
-        var payload = await JsonSerializer.DeserializeAsync<ElevationResponse>(
-            responseStream,
-            cancellationToken: cancellationToken);
+        var payloadJson = await response.Content.ReadAsStringAsync(cancellationToken);
+        cancellationToken.ThrowIfCancellationRequested();
+        if (payloadJson.Contains("NaN", StringComparison.OrdinalIgnoreCase)
+            || payloadJson.Contains("Infinity", StringComparison.OrdinalIgnoreCase))
+        {
+            throw new InvalidDataException("Open-Meteo returned an incomplete or invalid elevation profile.");
+        }
+
+        var payload = JsonSerializer.Deserialize<ElevationResponse>(payloadJson);
         var elevations = payload?.Elevation;
 
         if (elevations is null

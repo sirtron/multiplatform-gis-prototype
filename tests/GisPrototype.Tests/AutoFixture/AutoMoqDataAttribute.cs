@@ -1,6 +1,7 @@
 using AutoFixture;
 using AutoFixture.AutoMoq;
 using AutoFixture.Xunit2;
+using GisPrototype.Models;
 
 namespace GisPrototype.Tests.AutoFixture;
 
@@ -11,11 +12,19 @@ namespace GisPrototype.Tests.AutoFixture;
 public class AutoMoqDataAttribute : AutoDataAttribute
 {
     public AutoMoqDataAttribute()
-        : base(() => new Fixture().Customize(new AutoMoqCustomization
+        : base(() =>
         {
-            ConfigureMembers = true,
-            GenerateDelegates = true
-        }))
+            var fixture = new Fixture();
+            fixture.Customize(new AutoMoqCustomization
+            {
+                ConfigureMembers = true,
+                GenerateDelegates = true
+            });
+            fixture.Register<GeoCoordinate>(() => new GeoCoordinate(
+                fixture.Create<double>() % 181 - 90,
+                fixture.Create<double>() % 361 - 180));
+            return fixture;
+        })
     {
     }
 }

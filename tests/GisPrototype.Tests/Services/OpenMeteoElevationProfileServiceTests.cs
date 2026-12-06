@@ -26,14 +26,17 @@ namespace GisPrototype.Tests.Services;
 /// </summary>
 public class OpenMeteoElevationProfileServiceTests
 {
-    private readonly Fixture _fixture;
+    private readonly IFixture _fixture;
     private readonly Mock<HttpMessageHandler> _mockHttpHandler;
     private readonly HttpClient _httpClient;
     private readonly OpenMeteoElevationProfileService _service;
 
     public OpenMeteoElevationProfileServiceTests()
     {
-        _fixture = new Fixture().Customize(new AutoFixture.AutoMoq.AutoMoqCustomization());
+        _fixture = new Fixture().Customize(new global::AutoFixture.AutoMoq.AutoMoqCustomization());
+        _fixture.Register<GeoCoordinate>(() => new GeoCoordinate(
+            _fixture.Create<double>() % 181 - 90,
+            _fixture.Create<double>() % 361 - 180));
         _mockHttpHandler = new Mock<HttpMessageHandler>();
         _httpClient = new HttpClient(_mockHttpHandler.Object)
         {
@@ -187,9 +190,17 @@ public class OpenMeteoElevationProfileServiceTests
         double elevation)
     {
         // Arrange
-        var responseJson = CreateElevationResponseJson([elevation]);
         var cts = new CancellationTokenSource();
-        SetupHttpResponse(HttpStatusCode.OK, responseJson);
+        _mockHttpHandler.Protected()
+            .Setup<Task<HttpResponseMessage>>(
+                "SendAsync",
+                ItExpr.IsAny<HttpRequestMessage>(),
+                ItExpr.IsAny<CancellationToken>())
+            .Returns<HttpRequestMessage, CancellationToken>(async (_, cancellationToken) =>
+            {
+                await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
+                return new HttpResponseMessage(HttpStatusCode.OK);
+            });
 
         // Act
         var task = _service.GetElevationsAsync([coordinate], cts.Token);
