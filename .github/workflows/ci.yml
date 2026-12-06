@@ -28,7 +28,7 @@ jobs:
         run: dotnet workload install maui
 
       - name: Restore dependencies
-        run: dotnet restore GisPrototype.slnx
+        run: dotnet restore GisPrototype.slnx -p:EnableWindowsTargeting=true
 
       - name: Build solution (all frameworks)
         run: dotnet build GisPrototype.slnx -c Release --no-restore
