@@ -62,7 +62,6 @@ jobs:
           -p:CodesignProvision=""
           -p:EnableWindowsTargeting=true
           -p:EnableCodeSigning=false
-          --no-restore
 
       - name: Subir artefacto
         uses: actions/upload-artifact@v4
