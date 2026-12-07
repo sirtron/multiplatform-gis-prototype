@@ -28,13 +28,15 @@ jobs:
         run: dotnet workload install maui
 
       - name: Restore dependencies
-        run: dotnet restore GisPrototype.slnx -p:EnableWindowsTargeting=true
+        run: |
+          dotnet restore src/GisPrototype/GisPrototype.csproj -p:TargetFramework=net10.0-windows10.0.19041 -p:RuntimeIdentifier=win-x64 -p:EnableWindowsTargeting=true
+          dotnet restore tests/GisPrototype.Tests/GisPrototype.Tests.csproj -p:TargetFramework=net10.0-windows10.0.19041 -p:RuntimeIdentifier=win-x64 -p:EnableWindowsTargeting=true
 
-      - name: Build solution (all frameworks)
-        run: dotnet build GisPrototype.slnx -c Release --no-restore -p:EnableWindowsTargeting=true
+      - name: Build Windows app
+        run: dotnet build src/GisPrototype/GisPrototype.csproj -f net10.0-windows10.0.19041 -r win-x64 -c Release --no-restore -p:EnableWindowsTargeting=true
 
       - name: Run unit tests
-        run: dotnet test GisPrototype.slnx -c Release --no-build -p:EnableWindowsTargeting=true --logger "trx;LogFileName=test-results.trx" --results-directory TestResults --filter "FullyQualifiedName~GisPrototype.Tests"
+        run: dotnet test tests/GisPrototype.Tests/GisPrototype.Tests.csproj -r win-x64 -c Release --no-restore -p:EnableWindowsTargeting=true --logger "trx;LogFileName=test-results.trx" --results-directory TestResults --filter "FullyQualifiedName~GisPrototype.Tests"
 
       - name: Upload test results
         if: always()
