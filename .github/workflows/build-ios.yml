@@ -52,6 +52,26 @@ jobs:
           -p:EnableWindowsTargeting=true
           --no-restore
 
+      - name: Publicar .ipa sin firmar (simulador)
+        run: >
+          dotnet publish "$PROJECT"
+          -f $TFM -c Release
+          -p:RuntimeIdentifier=ios-arm64
+          -p:ArchiveOnBuild=true
+          -p:CodesignKey=""
+          -p:CodesignProvision=""
+          -p:EnableWindowsTargeting=true
+          -p:EnableCodeSigning=false
+          --no-restore
+
+      - name: Subir artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-ipa
+          path: "**/bin/Release/${{ env.TFM }}/ios-arm64/publish/*.ipa"
+          retention-days: 7
+          if-no-files-found: error
+
   # Job 2: .ipa firmado para iPad fisico. Solo manual y solo en el repo
   # original (nunca en forks), porque usa secretos.
   build-ipa:
