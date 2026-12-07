@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/GisPrototype/GisPrototype.csproj" />
+  <Project Path="tests/GisPrototype.Tests/GisPrototype.Tests.csproj" />
+</Solution>
