@@ -13,8 +13,6 @@ public partial class MainPageViewModel : ObservableObject
     private const double ElevationResolutionMeters = 90;
 
     private readonly IElevationProfileService _elevationProfileService;
-    private GeoCoordinate? _profileStart;
-    private bool _isSelectingProfile;
     private CancellationTokenSource? _elevationRequestCancellation;
     private int _elevationRequestVersion;
 
@@ -54,21 +52,27 @@ public partial class MainPageViewModel : ObservableObject
     [ObservableProperty]
     private bool _isProfileLoading;
 
+    [ObservableProperty]
+    private bool _isProfileSelectionActive;
+
+    [ObservableProperty]
+    private GeoCoordinate? _profilePreviewStart;
+
     [RelayCommand]
     private void ToggleProfileSelection()
     {
-        if (_isSelectingProfile)
+        if (IsProfileSelectionActive)
         {
-            _isSelectingProfile = false;
-            _profileStart = null;
+            IsProfileSelectionActive = false;
+            ProfilePreviewStart = null;
             ProfileToolText = "Dibujar perfil";
             StatusMessage = "Dibujo del perfil cancelado.";
             return;
         }
 
         CancelElevationRequest();
-        _profileStart = null;
-        _isSelectingProfile = true;
+        ProfilePreviewStart = null;
+        IsProfileSelectionActive = true;
         IsProfilePanelVisible = false;
         ProfileLine = Array.Empty<GeoCoordinate>();
         ElevationSamples = Array.Empty<ElevationSample>();
@@ -80,18 +84,18 @@ public partial class MainPageViewModel : ObservableObject
     [RelayCommand]
     private async Task MapClicked(GeoCoordinate coordinate)
     {
-        if (!_isSelectingProfile)
+        if (!IsProfileSelectionActive)
             return;
 
-        if (_profileStart is not { } start)
+        if (ProfilePreviewStart is not { } start)
         {
-            _profileStart = coordinate;
+            ProfilePreviewStart = coordinate;
             StatusMessage = "Punto inicial seleccionado. Haz clic en el punto final.";
             return;
         }
 
-        _isSelectingProfile = false;
-        _profileStart = null;
+        IsProfileSelectionActive = false;
+        ProfilePreviewStart = null;
         ProfileToolText = "Dibujar perfil";
         ProfileLine = new[] { start, coordinate };
         var distanceMeters = CalculateDistanceMeters(start, coordinate);
@@ -107,7 +111,8 @@ public partial class MainPageViewModel : ObservableObject
     {
         CancelElevationRequest();
         IsProfilePanelVisible = false;
-        _profileStart = null;
+        IsProfileSelectionActive = false;
+        ProfilePreviewStart = null;
         ProfileLine = Array.Empty<GeoCoordinate>();
         ElevationSamples = Array.Empty<ElevationSample>();
         StatusMessage = "Perfil cerrado.";

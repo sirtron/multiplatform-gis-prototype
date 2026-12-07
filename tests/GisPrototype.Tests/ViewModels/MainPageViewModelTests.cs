@@ -60,6 +60,8 @@ public class MainPageViewModelTests
         _viewModel.ElevationSamples.Should().BeEmpty();
         _viewModel.ElevationStatus.Should().Be("Esperando una linea para consultar la elevacion.");
         _viewModel.IsProfileLoading.Should().BeFalse();
+        _viewModel.IsProfileSelectionActive.Should().BeFalse();
+        _viewModel.ProfilePreviewStart.Should().BeNull();
     }
 
     #endregion
@@ -93,6 +95,8 @@ public class MainPageViewModelTests
         // Assert
         _viewModel.ProfileToolText.Should().Be("Dibujar perfil");
         _viewModel.StatusMessage.Should().Be("Dibujo del perfil cancelado.");
+        _viewModel.IsProfileSelectionActive.Should().BeFalse();
+        _viewModel.ProfilePreviewStart.Should().BeNull();
     }
 
     #endregion
@@ -130,6 +134,8 @@ public class MainPageViewModelTests
         _viewModel.StatusMessage.Should().Be("Punto inicial seleccionado. Haz clic en el punto final.");
         _viewModel.ProfileLine.Should().BeEmpty();
         _viewModel.IsProfilePanelVisible.Should().BeFalse();
+        _viewModel.IsProfileSelectionActive.Should().BeTrue();
+        _viewModel.ProfilePreviewStart.Should().Be(coordinate);
     }
 
     [Theory]
@@ -159,6 +165,8 @@ public class MainPageViewModelTests
         _viewModel.ProfileDistanceText.Should().NotBe("Distancia: -");
         _viewModel.ProfileStartText.Should().Contain("Inicio:");
         _viewModel.ProfileEndText.Should().Contain("Fin:");
+        _viewModel.IsProfileSelectionActive.Should().BeFalse();
+        _viewModel.ProfilePreviewStart.Should().BeNull();
 
         _mockElevationService.Verify(
             s => s.GetElevationsAsync(It.IsAny<IReadOnlyList<GeoCoordinate>>(), It.IsAny<CancellationToken>()),

@@ -29,14 +29,13 @@ jobs:
 
       - name: Restore dependencies
         run: |
-          dotnet restore src/GisPrototype/GisPrototype.csproj -p:TargetFramework=net10.0-windows10.0.19041 -p:RuntimeIdentifier=win-x64 -p:EnableWindowsTargeting=true
-          dotnet restore tests/GisPrototype.Tests/GisPrototype.Tests.csproj -p:TargetFramework=net10.0-windows10.0.19041 -p:RuntimeIdentifier=win-x64 -p:EnableWindowsTargeting=true
+          dotnet restore src/GisPrototype.slnx -p:TargetFramework=net10.0-windows10.0.19041 -p:RuntimeIdentifier=win-x64 -p:EnableWindowsTargeting=true
 
       - name: Build Windows app
-        run: dotnet build src/GisPrototype/GisPrototype.csproj -f net10.0-windows10.0.19041 -r win-x64 -c Release --no-restore -p:EnableWindowsTargeting=true
+        run: dotnet build src/GisPrototype.slnx -p:GenerateFullPaths=true -p:Configuration=Release -p:Platform="Any CPU" --no-multithreaded 
 
       - name: Run unit tests
-        run: dotnet test tests/GisPrototype.Tests/GisPrototype.Tests.csproj -r win-x64 -c Release --no-restore -p:EnableWindowsTargeting=true --logger "trx;LogFileName=test-results.trx" --results-directory TestResults --filter "FullyQualifiedName~GisPrototype.Tests"
+        run: dotnet test src/GisPrototype.slnx -p:Configuration=Release -p:Platform="Any CPU" --no-restore -p:EnableWindowsTargeting=true --logger "trx;LogFileName=test-results.trx" --results-directory TestResults --filter "FullyQualifiedName~GisPrototype.Tests"
 
       - name: Upload test results
         if: always()

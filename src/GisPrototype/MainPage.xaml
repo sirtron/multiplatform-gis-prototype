@@ -20,6 +20,10 @@
         <Grid Grid.Row="1" ColumnDefinitions="*,360">
             <maplibre:MapLibreMap x:Name="Map"
                                   Grid.Column="0" />
+            <GraphicsView x:Name="ProfilePreview"
+                          Grid.Column="0"
+                          InputTransparent="True"
+                          IsVisible="False" />
             <Border x:Name="ProfilePanel"
                     Grid.Column="1"
                     IsVisible="{Binding IsProfilePanelVisible}"
