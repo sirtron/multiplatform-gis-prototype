@@ -14,7 +14,11 @@ on:
 env:
   # AJUSTAR: el proyecto MAUI (.csproj) y las versiones.
   PROJECT: src/GisPrototype/GisPrototype.csproj
-  DOTNET_VERSION: "10.0.x"
+  # Pin exacto (no 10.0.x): con el SDK 10.0.405 el workload instala los packs
+  # iOS 27.2.10029 y el codesign del simulador falla con "timestamps differ by
+  # 182 seconds - check your system clock" al firmar libmono-component-hot_reload.dylib.
+  # Debe coincidir con global.json (rollForward: disable).
+  DOTNET_VERSION: "10.0.404"
   TFM: net10.0-ios26.0
   # AJUSTAR: Xcode exigido por tu version de MAUI. Comprueba que existe
   # en el runner (lista: github.com/actions/runner-images).
